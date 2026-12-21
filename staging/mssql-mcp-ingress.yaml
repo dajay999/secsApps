@@ -1,0 +1,29 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  annotations:
+    alb.ingress.kubernetes.io/certificate-arn: arn:aws:iam::261092482415:server-certificate/wildcard-bdp-wdc-com
+    alb.ingress.kubernetes.io/group.name: abo-genai-stg01-ingress04
+    alb.ingress.kubernetes.io/healthcheck-path: /ready
+    alb.ingress.kubernetes.io/listen-ports: '[{"HTTPS": 443}]'
+    alb.ingress.kubernetes.io/scheme: internal
+    alb.ingress.kubernetes.io/ssl-redirect: "443"
+    alb.ingress.kubernetes.io/target-type: ip
+    alb.ingress.kubernetes.io/inbound-cidrs: '10.0.0.0/8,100.65.64.0/18'
+    alb.ingress.kubernetes.io/backend-protocol: HTTP
+    alb.ingress.kubernetes.io/load-balancer-attributes: idle_timeout.timeout_seconds=2400
+  name: kb-api-mssql-mcp-head-api-direct
+  namespace: it-mfg-stg
+spec:
+  ingressClassName: alb
+  rules:
+    - host: mssql-mcp-it-mfg-stg.bdp.wdc.com
+      http:
+        paths:
+          - backend:
+              service:
+                name: kb-api-mssql-mcp-head-api-service
+                port:
+                  number: 80
+            path: /
+            pathType: Prefix

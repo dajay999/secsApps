@@ -1,0 +1,23 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: kb-api-mssql-mcp-head-api-service
+  namespace: it-mfg-stg
+  labels:
+    app: kb-api-mssql-mcp-head-api
+    e2-criticality: "0"
+    e2-support-contact: "IT-APP-MFG-AI-ADMINS"
+    e2-owner: "Venkat.Anantharam"
+  annotations:
+    agentgateway.dev/mcp: "true"                              # required
+    agentgateway.dev/app-name: "kb-api-mssql-mcp-head-api"  # required
+    agentgateway.dev/mcp-version: "v1.0.6"                  # required — bump for any tool/behavior change (e.g. v1.0.0 → v1.0.1)
+    agentgateway.dev/mcp-path: "/mcp"                       # optional — defaults to /mcp; the controller
+spec:
+  type: ClusterIP
+  ports:
+  - port: 80
+    targetPort: 8080
+    name: http
+  selector:
+    app: kb-api-mssql-mcp-head-api

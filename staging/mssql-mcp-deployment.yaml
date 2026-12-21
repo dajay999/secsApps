@@ -1,0 +1,233 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: kb-api-mssql-mcp-head-api
+  namespace: it-mfg-stg
+  labels:
+    app: kb-api-mssql-mcp-head-api
+    e2-project: bdp-genai-kb
+    e2-environment: stg
+    e2-criticality: "0"
+    e2-support-contact: "IT-APP-MFG-AI-ADMINS"
+    e2-owner: "Venkat.Anantharam"
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: kb-api-mssql-mcp-head-api
+  template:
+    metadata:
+      labels:
+        app: kb-api-mssql-mcp-head-api
+        e2-project: bdp-genai-kb
+        e2-environment: stg
+        e2-criticality: "0"
+        e2-support-contact: "IT-APP-MFG-AI-ADMIN"
+        e2-owner: "Venkat.Anantharam"
+    spec:
+      serviceAccountName: it-mfg-service-account
+      containers:
+      - name: kb-api-mssql-mcp-head-api
+        image: artifactory.wdc.com:6694/it-mfg-docker-global/mfg-mssql-plantpal-agent:1.0.6
+        imagePullPolicy: Always
+        ports:
+        - containerPort: 8080
+          name: http
+          protocol: TCP
+        readinessProbe:
+          httpGet:
+            path: /ready
+            port: 8080
+          initialDelaySeconds: 5
+          periodSeconds: 10
+          timeoutSeconds: 5
+          successThreshold: 1
+          failureThreshold: 3
+        livenessProbe:
+          httpGet:
+            path: /health
+            port: 8080
+          initialDelaySeconds: 15
+          periodSeconds: 20
+          timeoutSeconds: 5
+          successThreshold: 1
+          failureThreshold: 3
+        env:
+        - name: AWS_REGION
+          value: "us-west-2"
+        - name: AWS_SSL_VERIFY
+          value: "false"
+        - name: SSL_CERT_FILE
+          value: "/etc/ssl/certs/ca-certificates.crt"
+        - name: AWS_CA_BUNDLE
+          value: "/etc/ssl/certs/ca-certificates.crt"
+        - name: REQUESTS_CA_BUNDLE
+          value: "/etc/ssl/certs/ca-certificates.crt"
+        - name: CURL_CA_BUNDLE
+          value: "/etc/ssl/certs/ca-certificates.crt"
+        - name: FASTMCP_LOG_LEVEL
+          value: "INFO"
+        - name: ENV
+          value: "stg"
+        - name: CLUSTER
+          value: "eks-abo-genai-stg01"
+
+        # MSSQL multi-database connections (values supplied via secret).
+        # Each database has its own server/port/database/username; the password
+        # (DB_PASS) is shared across all five.
+        - name: MSSQL_TDM_SERVER
+          valueFrom:
+            secretKeyRef:
+              name: plantpal-mcp-secrets
+              key: MSSQL_TDM_SERVER
+        - name: MSSQL_TDM_PORT
+          valueFrom:
+            secretKeyRef:
+              name: plantpal-mcp-secrets
+              key: MSSQL_TDM_PORT
+        - name: MSSQL_TDM_DATABASE
+          valueFrom:
+            secretKeyRef:
+              name: plantpal-mcp-secrets
+              key: MSSQL_TDM_DATABASE
+        - name: MSSQL_TDM_USERNAME
+          valueFrom:
+            secretKeyRef:
+              name: plantpal-mcp-secrets
+              key: MSSQL_TDM_USERNAME
+
+        - name: MSSQL_EDCSPC_SERVER
+          valueFrom:
+            secretKeyRef:
+              name: plantpal-mcp-secrets
+              key: MSSQL_EDCSPC_SERVER
+        - name: MSSQL_EDCSPC_PORT
+          valueFrom:
+            secretKeyRef:
+              name: plantpal-mcp-secrets
+              key: MSSQL_EDCSPC_PORT
+        - name: MSSQL_EDCSPC_DATABASE
+          valueFrom:
+            secretKeyRef:
+              name: plantpal-mcp-secrets
+              key: MSSQL_EDCSPC_DATABASE
+        - name: MSSQL_EDCSPC_USERNAME
+          valueFrom:
+            secretKeyRef:
+              name: plantpal-mcp-secrets
+              key: MSSQL_EDCSPC_USERNAME
+
+        - name: MSSQL_S3D_SERVER
+          valueFrom:
+            secretKeyRef:
+              name: plantpal-mcp-secrets
+              key: MSSQL_S3D_SERVER
+        - name: MSSQL_S3D_PORT
+          valueFrom:
+            secretKeyRef:
+              name: plantpal-mcp-secrets
+              key: MSSQL_S3D_PORT
+        - name: MSSQL_S3D_DATABASE
+          valueFrom:
+            secretKeyRef:
+              name: plantpal-mcp-secrets
+              key: MSSQL_S3D_DATABASE
+        - name: MSSQL_S3D_USERNAME
+          valueFrom:
+            secretKeyRef:
+              name: plantpal-mcp-secrets
+              key: MSSQL_S3D_USERNAME
+
+        - name: MSSQL_TSD_SERVER
+          valueFrom:
+            secretKeyRef:
+              name: plantpal-mcp-secrets
+              key: MSSQL_TSD_SERVER
+        - name: MSSQL_TSD_PORT
+          valueFrom:
+            secretKeyRef:
+              name: plantpal-mcp-secrets
+              key: MSSQL_TSD_PORT
+        - name: MSSQL_TSD_DATABASE
+          valueFrom:
+            secretKeyRef:
+              name: plantpal-mcp-secrets
+              key: MSSQL_TSD_DATABASE
+        - name: MSSQL_TSD_USERNAME
+          valueFrom:
+            secretKeyRef:
+              name: plantpal-mcp-secrets
+              key: MSSQL_TSD_USERNAME
+
+        - name: MSSQL_MES_SERVER
+          valueFrom:
+            secretKeyRef:
+              name: plantpal-mcp-secrets
+              key: MSSQL_MES_SERVER
+        - name: MSSQL_MES_PORT
+          valueFrom:
+            secretKeyRef:
+              name: plantpal-mcp-secrets
+              key: MSSQL_MES_PORT
+        - name: MSSQL_MES_DATABASE
+          valueFrom:
+            secretKeyRef:
+              name: plantpal-mcp-secrets
+              key: MSSQL_MES_DATABASE
+        - name: MSSQL_MES_USERNAME
+          valueFrom:
+            secretKeyRef:
+              name: plantpal-mcp-secrets
+              key: MSSQL_MES_USERNAME
+
+        - name: DB_PASS
+          valueFrom:
+            secretKeyRef:
+              name: plantpal-mcp-secrets
+              key: DB_PASS
+
+        - name: MSSQL_ENCRYPT
+          value: "yes"
+        - name: MSSQL_TRUST_SERVER_CERT
+          value: "yes"
+        - name: MSSQL_LOGIN_TIMEOUT
+          value: "15"
+        - name: MSSQL_CONN_TIMEOUT
+          value: "60"
+        - name: MSSQL_POOL_SIZE
+          value: "2"
+
+        - name: MAX_QUERY_ROWS
+          value: "20000"
+
+        - name: MCP_TRANSPORT
+          value: "streamable-http"
+        - name: MCP_HOST
+          value: "0.0.0.0"
+        - name: MCP_PORT
+          value: "8080"
+        - name: REQUEST_TIMEOUT
+          value: "30"
+        - name: QUERY_TIMEOUT_SECONDS
+          value: "25"
+
+        - name: MONGODB_URI
+          value: "mongodb://bdpkb-mongodb.bdpkb-stg.svc.cluster.local:27017"
+        - name: MONGODB_DATABASE
+          value: "mcp_cache"
+        - name: MONGODB_COLLECTION
+          value: "schema_cache"
+        - name: DISTRIBUTED_CACHE_ENABLED
+          value: "true"
+        - name: DYNAMIC_CACHE_MODE
+          value: "true"
+        - name: LOG_HEALTH_CHECKS
+          value: "false"
+
+        resources:
+          limits:
+            cpu: 500m
+            memory: 500Mi
+          requests:
+            cpu: 250m
+            memory: 256Mi
